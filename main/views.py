@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from .models import Offre, Candidat, Candidature, Competence
 
+from .forms import CandidatForm
 
 def home(request):
     """Page d'accueil"""
@@ -245,3 +246,21 @@ def calculer_score_match(candidat, offre):
         score += 5  # Bonus partiel si différent (mobilité possible)
     
     return round(min(score, 100))  # Max 100 points
+
+@login_required
+def creer_profil(request):
+    if hasattr(request.user, 'candidat'):
+        return redirect('mes_candidatures')
+
+    if request.method == 'POST':
+        form = CandidatForm(request.POST, request.FILES)
+        if form.is_valid():
+            candidat = form.save(commit=False)
+            candidat.user = request.user
+            candidat.save()
+            form.save_m2m()  # pour les ManyToMany comme competences
+            return redirect('mes_candidatures')
+    else:
+        form = CandidatForm()
+
+    return render(request, 'main/creer_profil.html', {'form': form})

@@ -191,3 +191,16 @@ class Candidature(models.Model):
         verbose_name_plural = "Candidatures"
         ordering = ['-score_match', '-date_candidature']
         unique_together = ['candidat', 'offre']  # Un candidat ne peut postuler qu'une fois par offre
+
+class Job(models.Model):
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    
+ 
+class Application(models.Model):
+    job = models.ForeignKey('Job', on_delete=models.CASCADE)
+    candidate_name = models.CharField(max_length=100)
+    candidate_email = models.EmailField()
+    resume = models.FileField(upload_to='resumes/')
+    # ajoute d'autres champs si nécessaire
+   # autres champs...        
